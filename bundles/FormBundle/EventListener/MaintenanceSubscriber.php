@@ -64,7 +64,7 @@ final readonly class MaintenanceSubscriber
      *
      * @return array{deleted: int, kept: int} The number of deleted submissions and of submissions kept because of their files
      */
-    private function deleteSubmissions(array $formIds, \DateTimeInterface $date): array
+    private function deleteSubmissions(array $formIds, \DateTimeImmutable $date): array
     {
         $totals = ['deleted' => 0, 'kept' => 0];
 
@@ -86,7 +86,7 @@ final readonly class MaintenanceSubscriber
     /**
      * @return array{deleted: int, kept: int}
      */
-    private function deleteSubmissionsOfForm(Form $form, \DateTimeInterface $date, bool $resultsTableExists): array
+    private function deleteSubmissionsOfForm(Form $form, \DateTimeImmutable $date, bool $resultsTableExists): array
     {
         return $this->submissionFileRemover->deleteSubmissionsInBatches(
             $form,

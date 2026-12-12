@@ -19,19 +19,19 @@ use Symfony\Component\Lock\LockFactory;
  */
 final readonly class SubmissionFileRemover
 {
-    public const LOCK_KEY_PREFIX = 'mautic_form_submission_files_';
+    public const string LOCK_KEY_PREFIX = 'mautic_form_submission_files_';
 
     /**
      * Long enough for one batch even on slow storage, for lock stores whose locks expire.
      */
-    private const LOCK_TTL = 3600.0;
+    private const float LOCK_TTL = 3600.0;
 
     /**
      * InputHelper::filename() removes this character from the name of every upload, so no upload can get a claimed name.
      */
-    private const CLAIMED_FILE_PREFIX = '~';
+    private const string CLAIMED_FILE_PREFIX = '~';
 
-    private const CLAIMED_FILE_EXTENSION = '.deleting';
+    private const string CLAIMED_FILE_EXTENSION = '.deleting';
 
     public function __construct(
         private SubmissionRepository $submissionRepository,

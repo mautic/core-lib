@@ -38,41 +38,41 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
 {
     use FormTestHelperTrait;
 
-    private const RETENTION_DAYS = 30;
+    private const int RETENTION_DAYS = 30;
 
-    private const STAT_LABEL_KEY = 'mautic.maintenance.form_submissions';
+    private const string STAT_LABEL_KEY = 'mautic.maintenance.form_submissions';
 
-    private const KEPT_STAT_LABEL_KEY = 'mautic.maintenance.form_submissions_kept';
+    private const string KEPT_STAT_LABEL_KEY = 'mautic.maintenance.form_submissions_kept';
 
-    private const CONFIRMATION_KEY = 'mautic.maintenance.confirm_form_submission_purge';
+    private const string CONFIRMATION_KEY = 'mautic.maintenance.confirm_form_submission_purge';
 
-    private const SUBMITTED_BEFORE_RETENTION = '-31 days';
+    private const string SUBMITTED_BEFORE_RETENTION = '-31 days';
 
-    private const SUBMITTED_WITHIN_RETENTION = '-29 days';
+    private const string SUBMITTED_WITHIN_RETENTION = '-29 days';
 
-    private const SUBMITTED_YESTERDAY = '-1 day';
+    private const string SUBMITTED_YESTERDAY = '-1 day';
 
-    private const FILE_FIELD_ALIAS = 'document';
+    private const string FILE_FIELD_ALIAS = 'document';
 
-    private const SECOND_FILE_FIELD_ALIAS = 'contract';
+    private const string SECOND_FILE_FIELD_ALIAS = 'contract';
 
-    private const FILE_NAME = 'report.pdf';
+    private const string FILE_NAME = 'report.pdf';
 
-    private const LOCKED_FILE_NAME = 'locked.pdf';
+    private const string LOCKED_FILE_NAME = 'locked.pdf';
 
-    private const OLD_FILE_NAME = 'old.pdf';
+    private const string OLD_FILE_NAME = 'old.pdf';
 
-    private const NEWER_FILE_CONTENT = 'Newer personal data';
+    private const string NEWER_FILE_CONTENT = 'Newer personal data';
 
-    private const OLD_SUBMISSION_NAME = 'Old';
+    private const string OLD_SUBMISSION_NAME = 'Old';
 
-    private const NEW_SUBMISSION_NAME = 'New';
+    private const string NEW_SUBMISSION_NAME = 'New';
 
-    private const LOCKED_SUBMISSION_NAME = 'Locked';
+    private const string LOCKED_SUBMISSION_NAME = 'Locked';
 
-    private const NEW_FILE_NAME = 'new.pdf';
+    private const string NEW_FILE_NAME = 'new.pdf';
 
-    private const PARTLY_DELETED_SUBMISSION_NAME = 'Partly deleted';
+    private const string PARTLY_DELETED_SUBMISSION_NAME = 'Partly deleted';
 
     protected $useCleanupRollback = false;
 
@@ -91,7 +91,7 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
 
     protected function beforeTearDown(): void
     {
-        (new Filesystem())->remove($this->uploadDirectories);
+        new Filesystem()->remove($this->uploadDirectories);
     }
 
     public function testSubmissionsOlderThanTheRetentionPeriodAreDeletedWithTheirValues(): void
@@ -273,7 +273,7 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
         $this->assertSame([self::PARTLY_DELETED_SUBMISSION_NAME], $this->getResultsNames($form));
 
         // A newer submission gets the name of the deleted file. The next run must not delete this file.
-        (new Filesystem())->dumpFile($deleted, self::NEWER_FILE_CONTENT);
+        new Filesystem()->dumpFile($deleted, self::NEWER_FILE_CONTENT);
         $this->runSubscriber($subscriber);
 
         $this->assertFileExists($deleted);
@@ -290,7 +290,7 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
         $fileUploader = $this->createStub(FileUploader::class);
         $fileUploader->method('delete')->willReturnCallback(static function (string $path) use ($file): void {
             unlink($path);
-            (new Filesystem())->dumpFile($file, self::NEWER_FILE_CONTENT);
+            new Filesystem()->dumpFile($file, self::NEWER_FILE_CONTENT);
         });
         $event = $this->runSubscriber($this->createSubscriber($fileUploader));
 
@@ -313,7 +313,7 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
 
         // The new name was not stored, and a newer submission uploaded a file with the old name in the meantime.
         $this->connection->executeStatement('UPDATE '.self::getContainer()->get(SubmissionRepository::class)->getResultsTableName($form['id'], $form['alias']).' SET '.self::FILE_FIELD_ALIAS." = '".self::FILE_NAME."'");
-        (new Filesystem())->dumpFile($file, self::NEWER_FILE_CONTENT);
+        new Filesystem()->dumpFile($file, self::NEWER_FILE_CONTENT);
 
         $this->runCleanup();
 
@@ -414,7 +414,7 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
     {
         $form       = $this->createFormViaApi($this->getPayLoad());
         $batchLimit = 1000;
-        $this->connection->executeStatement('INSERT INTO '.MAUTIC_TABLE_PREFIX.'form_submissions (form_id, date_submitted, referer) VALUES '.implode(', ', array_fill(0, $batchLimit + 5, sprintf("(%d, '%s', 'https://example.com/form')", $form['id'], (new \DateTime(self::SUBMITTED_BEFORE_RETENTION, new \DateTimeZone('UTC')))->format('Y-m-d H:i:s')))));
+        $this->connection->executeStatement('INSERT INTO '.MAUTIC_TABLE_PREFIX.'form_submissions (form_id, date_submitted, referer) VALUES '.implode(', ', array_fill(0, $batchLimit + 5, sprintf("(%d, '%s', 'https://example.com/form')", $form['id'], new \DateTime(self::SUBMITTED_BEFORE_RETENTION, new \DateTimeZone('UTC'))->format('Y-m-d H:i:s')))));
         $this->connection->executeStatement('UPDATE '.MAUTIC_TABLE_PREFIX.'forms SET submission_count = ? WHERE id = ?', [$batchLimit + 5, $form['id']]);
         $keptSubmissionId = $this->createSubmission($form, self::NEW_SUBMISSION_NAME, self::SUBMITTED_YESTERDAY);
 
@@ -478,8 +478,8 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
         $fieldFolder = dirname($otherUpload);
         $archived    = $fieldFolder.'/archive/report.pdf';
         $otherField  = dirname($fieldFolder).'/other/report.pdf';
-        (new Filesystem())->dumpFile($archived, 'Personal data');
-        (new Filesystem())->dumpFile($otherField, 'Personal data');
+        new Filesystem()->dumpFile($archived, 'Personal data');
+        new Filesystem()->dumpFile($otherField, 'Personal data');
         $this->createSubmission($form, self::OLD_SUBMISSION_NAME, self::SUBMITTED_BEFORE_RETENTION, null, [self::FILE_FIELD_ALIAS => $storedName]);
 
         $fileUploader = $this->createMock(FileUploader::class);
@@ -535,7 +535,7 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
     private function runCleanupAndDecline(): string
     {
         $this->em->clear();
-        $command       = (new Application(self::getContainer()->get(KernelInterface::class)))->find(CleanupMaintenanceCommand::NAME);
+        $command       = new Application(self::getContainer()->get(KernelInterface::class))->find(CleanupMaintenanceCommand::NAME);
         $commandTester = new CommandTester($command);
         $commandTester->setInputs(['n']);
         $commandTester->execute(['--bypass-locking' => true]);
@@ -616,7 +616,7 @@ final class MaintenanceSubscriberFunctionalTest extends MauticMysqlTestCase
         $this->assertInstanceOf(Field::class, $field);
 
         $filePath = self::getContainer()->get(FormUploader::class)->getCompleteFilePath($field, $fileName);
-        (new Filesystem())->dumpFile($filePath, 'Personal data');
+        new Filesystem()->dumpFile($filePath, 'Personal data');
         $this->uploadDirectories[] = dirname($filePath, 2);
 
         return $filePath;

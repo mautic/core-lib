@@ -781,7 +781,7 @@ final class SubmissionRepository extends CommonRepository
             ->setParameter('submissionId', $submissionId);
 
         foreach ($fileNames as $alias => $fileName) {
-            $qb->set($databasePlatform->quoteIdentifier($alias), $qb->createNamedParameter($fileName));
+            $qb->set($databasePlatform->quoteSingleIdentifier($alias), $qb->createNamedParameter($fileName));
         }
 
         $qb->executeStatement();
