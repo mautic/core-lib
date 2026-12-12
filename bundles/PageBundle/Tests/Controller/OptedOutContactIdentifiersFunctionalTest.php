@@ -14,7 +14,6 @@ use Mautic\LeadBundle\Entity\Lead;
 use Mautic\LeadBundle\Entity\LeadDevice;
 use Mautic\LeadBundle\Event\LeadChangeEvent;
 use Mautic\LeadBundle\Helper\ContactTrackingPreferenceHelper;
-use Mautic\LeadBundle\LeadEvents;
 use Mautic\PageBundle\Entity\Hit;
 use Mautic\PageBundle\Entity\Redirect;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -239,7 +238,6 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
         // What the contact tracker announces when the browser of the visitor turns out to belong to a contact without a tracking ID
         self::getContainer()->get(EventDispatcherInterface::class)->dispatch(
             new LeadChangeEvent($visitor, self::TRACKING_ID, $contact, null),
-            LeadEvents::CURRENT_LEAD_CHANGED
         );
 
         $this->em->clear();

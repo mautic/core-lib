@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Service\Attribute\Required;
 
 final class DynamicContentApiController extends CommonController
@@ -29,10 +30,16 @@ final class DynamicContentApiController extends CommonController
         $this->contactTrackingPreferenceHelper = $contactTrackingPreferenceHelper;
     }
 
+    #[Route(
+        path: '/dwc/{objectAlias}',
+        name: 'mautic_api_dynamicContent_action',
+    )]
     public function processAction(Request $request, $objectAlias): Response
     {
         // Don't store a visitor with this request
-        defined('MAUTIC_NON_TRACKABLE_REQUEST') || define('MAUTIC_NON_TRACKABLE_REQUEST', 1);
+        if (!defined('MAUTIC_NON_TRACKABLE_REQUEST')) {
+            define('MAUTIC_NON_TRACKABLE_REQUEST', 1);
+        }
 
         $method = strtolower($request->getMethod());
         if (method_exists($this, $method.'Action')) {
@@ -48,6 +55,10 @@ final class DynamicContentApiController extends CommonController
         throw new HttpException(Response::HTTP_FORBIDDEN, 'This endpoint is not able to process '.strtoupper($method).' requests.');
     }
 
+    #[Route(
+        path: '/dwc',
+        name: 'mautic_api_dynamicContent_index',
+    )]
     public function getAction(
         Request $request,
         DynamicContentHelper $helper,
@@ -68,7 +79,7 @@ final class DynamicContentApiController extends CommonController
         }
 
         $trackedDevice = $deviceTrackingService->getTrackedDevice();
-        $deviceId      = (null === $trackedDevice ? null : $trackedDevice->getTrackingId());
+        $deviceId      = ($trackedDevice?->getTrackingId());
 
         return new JsonResponse(
             [

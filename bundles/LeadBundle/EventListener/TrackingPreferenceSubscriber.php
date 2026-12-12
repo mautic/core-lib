@@ -6,13 +6,13 @@ namespace Mautic\LeadBundle\EventListener;
 
 use Mautic\LeadBundle\Entity\TrackingPreference;
 use Mautic\LeadBundle\Event\LeadMergeEvent;
+use Mautic\LeadBundle\Event\LeadPostMergeEvent;
 use Mautic\LeadBundle\Event\TrackingPreferenceChangeEvent;
 use Mautic\LeadBundle\Helper\ContactTrackingPreferenceHelper;
-use Mautic\LeadBundle\LeadEvents;
 use Mautic\LeadBundle\Tracker\TrackingIdentifierRevoker;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
-final readonly class TrackingPreferenceSubscriber implements EventSubscriberInterface
+final readonly class TrackingPreferenceSubscriber
 {
     public function __construct(
         private ContactTrackingPreferenceHelper $contactTrackingPreferenceHelper,
@@ -20,19 +20,11 @@ final readonly class TrackingPreferenceSubscriber implements EventSubscriberInte
     ) {
     }
 
-    public static function getSubscribedEvents(): array
-    {
-        return [
-            // After the other contact's devices were moved to the merged contact
-            LeadEvents::LEAD_POST_MERGE                                => ['onLeadPostMerge', -10],
-            TrackingPreferenceChangeEvent::TRACKING_PREFERENCE_CHANGE => ['onTrackingPreferenceChange', 0],
-        ];
-    }
-
     /**
      * The merged contact keeps a choice to turn tracking off from either contact, before the other one is deleted
      * along with its choices. The devices it took over are no longer recognised either.
      */
+    #[AsEventListener(event: LeadPostMergeEvent::class, priority: -10)]
     public function onLeadPostMerge(LeadMergeEvent $event): void
     {
         $winner = $event->getVictor();
@@ -53,6 +45,7 @@ final readonly class TrackingPreferenceSubscriber implements EventSubscriberInte
     /**
      * A contact who turns tracking off isn't recognised again through the cookies or devices tracked until now.
      */
+    #[AsEventListener(event: TrackingPreferenceChangeEvent::TRACKING_PREFERENCE_CHANGE)]
     public function onTrackingPreferenceChange(TrackingPreferenceChangeEvent $event): void
     {
         if (TrackingPreference::PURPOSE_ACTIVITY !== $event->getPurpose() || $event->isAllowed()) {

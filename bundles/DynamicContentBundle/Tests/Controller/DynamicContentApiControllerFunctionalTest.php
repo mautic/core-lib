@@ -12,18 +12,20 @@ use Mautic\EmailBundle\Entity\Stat;
 use Mautic\LeadBundle\Entity\Lead;
 use Mautic\LeadBundle\Helper\ContactTrackingPreferenceHelper;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
-use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-#[PreserveGlobalState(false)]
-#[RunTestsInSeparateProcesses]
 final class DynamicContentApiControllerFunctionalTest extends MauticMysqlTestCase
 {
-    private const SLOT = 'slot-b';
+    private const string SLOT = 'slot-b';
 
-    private const TRACKING_HASH = 'tracking-hash-2';
+    private const string TRACKING_HASH = 'tracking-hash-2';
 
+
+    // the /dwc endpoint defines the global MAUTIC_NON_TRACKABLE_REQUEST constant
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
     public function testDwcGetEndpointForNoSlotNorContact(): void
     {
         $this->client->request(Request::METHOD_GET, '/dwc/slot-a');
@@ -31,6 +33,8 @@ final class DynamicContentApiControllerFunctionalTest extends MauticMysqlTestCas
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT, $this->client->getResponse()->getContent());
     }
 
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
     public function testDwcGetEndpointForASlotAndContact(): void
     {
         $contact = new Lead();
@@ -69,6 +73,8 @@ final class DynamicContentApiControllerFunctionalTest extends MauticMysqlTestCas
         $this->assertSame('<some>content</some>', $responseArray['content']);
     }
 
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
     public function testDwcHandsNoIdentifiersToAContactWhoTurnedTrackingOff(): void
     {
         $response = $this->requestSlotAsContact($this->createContactWithTrackingChoice(false));
@@ -79,6 +85,8 @@ final class DynamicContentApiControllerFunctionalTest extends MauticMysqlTestCas
         $this->assertNull($response['device_id'], 'no device ID is handed back to the script');
     }
 
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
     public function testDwcStillHandsIdentifiersToAContactWhoAllowsTracking(): void
     {
         $contact  = $this->createContactWithTrackingChoice(true);
