@@ -253,6 +253,7 @@ final class EventSubscriberSmokeTest extends AbstractContainerSmokeTestCase
         EntityPreDelete::class => [
             \Mautic\CategoryBundle\EventListener\CategorySubscriber::class,
             \Mautic\EmailBundle\EventListener\EmailSubscriber::class,
+            \Mautic\FormBundle\EventListener\LeadSubscriber::class,
             \Mautic\LeadBundle\EventListener\LeadSubscriber::class,
             \Mautic\LeadBundle\EventListener\SegmentSubscriber::class,
             \Mautic\LeadBundle\Field\EventListener\LeadFieldSubscriber::class,

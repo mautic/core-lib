@@ -1427,6 +1427,9 @@ Mautic.activateSearchScopeMobileTrigger = function (scopeSelect) {
         return;
     }
 
+    // The native select handles taps and keyboard input when Chosen skips mobile browsers.
+    $trigger.prop('inert', !$select.next('.chosen-container').length);
+
     if (!bootstrap.Tooltip.getInstance($trigger[0])) {
         $trigger.each((index, element) => bootstrap.Tooltip.getOrCreateInstance(element, {container: 'body'}));
     }
