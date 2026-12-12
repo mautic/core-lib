@@ -18,7 +18,7 @@ final class IpLookupHelper
      * Routes the tracking script sends its page views to. Anywhere else the same parameters are part of a link
      * someone else wrote, so they say nothing about the visitor's browser.
      */
-    private const TRACKING_SCRIPT_ROUTES = ['mautic_page_tracker', 'mautic_page_tracker_cors'];
+    private const array TRACKING_SCRIPT_ROUTES = ['mautic_page_tracker', 'mautic_page_tracker_cors'];
 
     /**
      * Server keys that may hold the visitor's address when a proxy forwards the request, checked in this order.
