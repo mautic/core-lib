@@ -17,7 +17,6 @@ use Mautic\EmailBundle\MonitoredEmail\Processor\Address;
 use Mautic\LeadBundle\Entity\DoNotContact;
 use Mautic\LeadBundle\Entity\Lead;
 use Mautic\LeadBundle\Entity\LeadList;
-use Mautic\PageBundle\Entity\Hit;
 use Mautic\PageBundle\Entity\Redirect;
 use Mautic\PageBundle\Entity\Trackable;
 use Mautic\UserBundle\Entity\User;
@@ -32,13 +31,13 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
 {
     use CreateTestEntitiesTrait;
 
-    private const ANALYTICS_CODE = '<script>/* analytics-code */</script>';
+    private const string ANALYTICS_CODE = '<script>/* analytics-code */</script>';
 
-    private const API_EMAIL_NAME = 'API tracking';
+    private const string API_EMAIL_NAME = 'API tracking';
 
-    private const API_EDIT_URL = '/api/emails/%d/edit';
+    private const string API_EDIT_URL = '/api/emails/%d/edit';
 
-    private const LINK_URL = 'https://example.com/offer';
+    private const string LINK_URL = 'https://example.com/offer';
 
     protected $useCleanupRollback = false;
 
@@ -105,11 +104,11 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         $this->assertArrayHasKey(1, $link, $body);
 
         $this->em->clear();
-        $trackables = $this->em->getRepository(Trackable::class)->findBy(['channel' => 'email', 'channelId' => $email->getId()]);
-        $redirects  = $this->em->getRepository(Redirect::class)->findBy(['url' => self::LINK_URL]);
+        $trackables = $this->getContainer()->get(\Mautic\PageBundle\Entity\TrackableRepository::class)->findBy(['channel' => 'email', 'channelId' => $email->getId()]);
+        $redirects  = $this->getContainer()->get(\Mautic\PageBundle\Entity\RedirectRepository::class)->findBy(['url' => self::LINK_URL]);
 
         // The sent copy keeps the email's choice, so turning tracking on later doesn't track it
-        $stat = $this->em->getRepository(Stat::class)->findOneBy(['email' => $email->getId()]);
+        $stat = $this->getContainer()->get(\Mautic\EmailBundle\Entity\StatRepository::class)->findOneBy(['email' => $email->getId()]);
         $this->assertInstanceOf(Stat::class, $stat);
         $this->assertSame(!$trackingEnabled, Stat::isHashUntracked($stat->getTrackingHash()));
 
@@ -144,11 +143,11 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         foreach (['alice@example.com', 'bob@example.com'] as $address) {
             // Each contact gets the email in a run of its own, as they would hours apart
             $this->setUpSymfony($this->configParams);
-            $admin = $this->em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+            $admin = $this->getContainer()->get(\Mautic\UserBundle\Entity\UserRepository::class)->findOneBy(['username' => 'admin']);
             $this->assertInstanceOf(User::class, $admin);
             $this->loginUser($admin);
 
-            $segment = $this->em->getRepository(LeadList::class)->findOneBy(['alias' => 'tracking-toggle-copies']);
+            $segment = $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadListRepository::class)->findOneBy(['alias' => 'tracking-toggle-copies']);
             $this->assertInstanceOf(LeadList::class, $segment);
             $contact = $this->createLead('', '', $address);
             $this->createListLead($segment, $contact);
@@ -194,7 +193,7 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         $this->assertInstanceOf(MauticMessage::class, $message);
         $body = quoted_printable_decode($message->getBody()->bodyToString());
 
-        $stat = $this->em->getRepository(Stat::class)->findOneBy(['email' => $email->getId()]);
+        $stat = $this->getContainer()->get(\Mautic\EmailBundle\Entity\StatRepository::class)->findOneBy(['email' => $email->getId()]);
         $this->assertInstanceOf(Stat::class, $stat);
         $hash = (string) $stat->getTrackingHash();
         $this->assertTrue(Stat::isHashUntracked($hash), 'the copy is marked untracked on its hash');
@@ -220,7 +219,7 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         $this->assertResponseIsSuccessful();
 
         $this->em->clear();
-        $dnc = $this->em->getRepository(DoNotContact::class)->findBy(['lead' => $contact->getId(), 'reason' => DoNotContact::UNSUBSCRIBED]);
+        $dnc = $this->getContainer()->get(\Mautic\LeadBundle\Entity\DoNotContactRepository::class)->findBy(['lead' => $contact->getId(), 'reason' => DoNotContact::UNSUBSCRIBED]);
         $this->assertCount(1, $dnc, 'the unsubscribe link finds the copy by its marked hash');
 
         $stat = $this->em->find(Stat::class, $stat->getId());
@@ -239,7 +238,7 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         self::getContainer()->get(TransportCallback::class)->addFailureByHashId($hash, 'Mailbox not found');
 
         $this->em->clear();
-        $dnc = $this->em->getRepository(DoNotContact::class)->findBy(['lead' => $stat->getLead()?->getId(), 'reason' => DoNotContact::BOUNCED]);
+        $dnc = $this->getContainer()->get(\Mautic\LeadBundle\Entity\DoNotContactRepository::class)->findBy(['lead' => $stat->getLead()?->getId(), 'reason' => DoNotContact::BOUNCED]);
         $this->assertCount(1, $dnc, 'the bounce is recorded on the contact who got the copy');
     }
 
@@ -395,7 +394,7 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         $this->assertResponseStatusCodeSame(Response::HTTP_FOUND, 'the link works either way');
 
         $target  = urldecode((string) $this->client->getResponse()->headers->get('Location'));
-        $hits    = $this->em->getRepository(Hit::class)->findBy(['redirect' => $redirect->getId()]);
+        $hits    = $this->getContainer()->get(\Mautic\PageBundle\Entity\HitRepository::class)->findBy(['redirect' => $redirect->getId()]);
         $cookies = [];
         foreach ($this->client->getResponse()->headers->getCookies() as $cookie) {
             $cookies[$cookie->getName()] = (string) $cookie->getValue();
@@ -411,14 +410,14 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         $this->assertSame([], $hits, 'no hit is recorded for the click');
         $this->assertStringNotContainsString('opened@example.com', $target, 'no contact data goes into the URL');
         $this->assertStringStartsWith(self::LINK_URL, $target);
-        $this->assertNotInstanceOf(IpAddress::class, $this->em->getRepository(IpAddress::class)->findOneBy(['ipAddress' => '203.0.113.93']), 'the IP address is not stored');
+        $this->assertNotInstanceOf(IpAddress::class, $this->getContainer()->get(\Mautic\CoreBundle\Entity\IpAddressRepository::class)->findOneBy(['ipAddress' => '203.0.113.93']), 'the IP address is not stored');
         $this->assertSame([], array_intersect(['mautic_device_id', 'mtc_id', 'mautic_referer_id'], array_keys($cookies)), 'no tracking cookie is set');
         $this->assertSame('1', $cookies['Blocked-Tracking'] ?? null, 'the page the link leads to is told not to track the visitor');
 
         $redirect = $this->em->find(Redirect::class, $redirect->getId());
         $this->assertInstanceOf(Redirect::class, $redirect);
         $this->assertSame(0, (int) $redirect->getHits(), 'the click is not counted either');
-        $trackable = $this->em->getRepository(Trackable::class)->findOneBy(['redirect' => $redirect->getId()]);
+        $trackable = $this->getContainer()->get(\Mautic\PageBundle\Entity\TrackableRepository::class)->findOneBy(['redirect' => $redirect->getId()]);
         $this->assertInstanceOf(Trackable::class, $trackable);
         $this->assertSame(0, (int) $trackable->getHits());
     }
@@ -467,9 +466,9 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
 
         $this->assertStringContainsString('<a href="'.self::LINK_URL.'">offre</a>', $body, 'the link goes straight to its page');
         $this->assertDoesNotMatchRegularExpression('#/email/[^"/]+\.gif#', $body, 'no open pixel is added');
-        $this->assertSame([], $this->em->getRepository(Redirect::class)->findBy(['url' => self::LINK_URL]));
+        $this->assertSame([], $this->getContainer()->get(\Mautic\PageBundle\Entity\RedirectRepository::class)->findBy(['url' => self::LINK_URL]));
 
-        $stat = $this->em->getRepository(Stat::class)->findOneBy(['lead' => $contact->getId()]);
+        $stat = $this->getContainer()->get(\Mautic\EmailBundle\Entity\StatRepository::class)->findOneBy(['lead' => $contact->getId()]);
         $this->assertInstanceOf(Stat::class, $stat);
         $this->assertTrue(Stat::isHashUntracked($stat->getTrackingHash()), 'the copy stays untracked');
     }
@@ -595,7 +594,7 @@ final class EmailTrackingToggleFunctionalTest extends MauticMysqlTestCase
         $stat->setEmailAddress('opened@example.com');
         $trackingHash = 'trackingtoggle'.($trackingEnabled ? 'on' : 'off').($copyTrackingEnabled ? 'on' : 'off');
         $stat->setTrackingHash($copyTrackingEnabled ? $trackingHash : Stat::markHashUntracked($trackingHash));
-        $stat->setDateSent((new \DateTime())->modify('-80 second'));
+        $stat->setDateSent(new \DateTime()->modify('-80 second'));
         $this->em->persist($stat);
         $this->em->flush();
 

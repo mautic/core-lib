@@ -11,12 +11,12 @@ use Mautic\EmailBundle\Entity\Email;
 
 final class Version20261029160000 extends PreUpAssertionMigration
 {
-    private const COLUMN_NAME = 'tracking_enabled';
+    private const string COLUMN_NAME = 'tracking_enabled';
 
     protected function preUpAssertions(): void
     {
         $this->skipAssertion(
-            fn (Schema $schema) => $schema->getTable($this->getPrefixedTableName(Email::TABLE_NAME))->hasColumn(self::COLUMN_NAME),
+            fn (Schema $schema): bool => $schema->getTable($this->getPrefixedTableName(Email::TABLE_NAME))->hasColumn(self::COLUMN_NAME),
             sprintf('Column %s.%s already exists', Email::TABLE_NAME, self::COLUMN_NAME)
         );
     }

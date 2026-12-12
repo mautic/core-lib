@@ -6,7 +6,6 @@ namespace Mautic\PageBundle\Tests\Model;
 
 use Mautic\CoreBundle\Test\MauticMysqlTestCase;
 use Mautic\PageBundle\Entity\Redirect;
-use Mautic\PageBundle\Entity\Trackable;
 use Mautic\PageBundle\Model\TrackableModel;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -66,13 +65,13 @@ final class TrackableModelFunctionalTest extends MauticMysqlTestCase
         $this->assertSame('https://example.com/not-tracked', reset($trackableTokens)->getRedirect()->getUrl());
 
         $this->em->clear();
-        $this->assertSame([], $this->em->getRepository(Trackable::class)->findBy(['channel' => 'email', 'channelId' => 2]));
-        $this->assertSame([], $this->em->getRepository(Redirect::class)->findBy(['url' => 'https://example.com/not-tracked']));
+        $this->assertSame([], $this->getContainer()->get(\Mautic\PageBundle\Entity\TrackableRepository::class)->findBy(['channel' => 'email', 'channelId' => 2]));
+        $this->assertSame([], $this->getContainer()->get(\Mautic\PageBundle\Entity\RedirectRepository::class)->findBy(['url' => 'https://example.com/not-tracked']));
 
         // The next parse saves again
         $this->trackableModel->parseContentForTrackables($content, [], 'email', 2);
         $this->em->clear();
-        $this->assertCount(1, $this->em->getRepository(Trackable::class)->findBy(['channel' => 'email', 'channelId' => 2]));
+        $this->assertCount(1, $this->getContainer()->get(\Mautic\PageBundle\Entity\TrackableRepository::class)->findBy(['channel' => 'email', 'channelId' => 2]));
     }
 
     public function testParsingWithoutPersistingAndWithoutAChannelLeavesNoRedirectRows(): void
@@ -86,7 +85,7 @@ final class TrackableModelFunctionalTest extends MauticMysqlTestCase
         $this->assertInstanceOf(Redirect::class, reset($trackableTokens));
 
         $this->em->clear();
-        $this->assertSame([], $this->em->getRepository(Redirect::class)->findBy(['url' => 'https://example.com/not-tracked-redirect']));
+        $this->assertSame([], $this->getContainer()->get(\Mautic\PageBundle\Entity\RedirectRepository::class)->findBy(['url' => 'https://example.com/not-tracked-redirect']));
     }
 
     /**

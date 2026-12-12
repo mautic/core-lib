@@ -231,7 +231,7 @@ final class TrackableModel extends AbstractCommonModel
      */
     public function parseContentForTrackables($content, array $contentTokens = [], ?string $channel = null, int|string|null $channelId = null, bool $usingClickthrough = true): array
     {
-        return $this->parseContentForTrackableTokens($content, $contentTokens, $channel, $channelId, $usingClickthrough, true);
+        return $this->parseContentForTrackableTokens($content, $contentTokens, $channel, $channelId, true);
     }
 
     /**
@@ -246,7 +246,7 @@ final class TrackableModel extends AbstractCommonModel
      */
     public function parseContentForTrackablesWithoutSaving($content, array $contentTokens = [], ?string $channel = null, int|string|null $channelId = null, bool $usingClickthrough = true): array
     {
-        return $this->parseContentForTrackableTokens($content, $contentTokens, $channel, $channelId, $usingClickthrough, false);
+        return $this->parseContentForTrackableTokens($content, $contentTokens, $channel, $channelId, false);
     }
 
     /**
@@ -255,7 +255,7 @@ final class TrackableModel extends AbstractCommonModel
      *
      * @return array{string|string[],Redirect[]|Trackable[]}
      */
-    private function parseContentForTrackableTokens($content, array $contentTokens, ?string $channel, int|string|null $channelId, bool $usingClickthrough, bool $persistTrackables): array
+    private function parseContentForTrackableTokens($content, array $contentTokens, ?string $channel, int|string|null $channelId, bool $persistTrackables): array
     {
         // Set do not track list for validateUrlIsTrackable()
         $this->doNotTrack = $this->getDoNotTrackList($content);
