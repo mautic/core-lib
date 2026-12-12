@@ -22,7 +22,6 @@ final class DynamicContentApiControllerFunctionalTest extends MauticMysqlTestCas
 
     private const string TRACKING_HASH = 'tracking-hash-2';
 
-
     // the /dwc endpoint defines the global MAUTIC_NON_TRACKABLE_REQUEST constant
     #[PreserveGlobalState(false)]
     #[RunInSeparateProcess]

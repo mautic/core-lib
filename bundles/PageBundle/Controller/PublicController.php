@@ -660,7 +660,11 @@ final class PublicController extends AbstractFormController
      * Called by the tracking script when a visitor withdraws tracking consent in a consent tool: Mautic expires its
      * tracking cookies and forgets the device of this browser, so its old device ID no longer leads back to the contact.
      */
-    #[Route(path: '/mtc/withdraw', name: 'mautic_page_tracker_withdraw', methods: ['POST'])]
+    #[Route(
+        path: '/mtc/withdraw',
+        name: 'mautic_page_tracker_withdraw',
+        methods: ['POST']
+    )]
     public function withdrawTrackingConsentAction(Request $request, TrackingIdentifierRevoker $trackingIdentifierRevoker, CookieHelper $cookieHelper): JsonResponse
     {
         if (!$this->security->isAnonymous()) {

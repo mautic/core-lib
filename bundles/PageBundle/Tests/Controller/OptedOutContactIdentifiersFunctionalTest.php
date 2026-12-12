@@ -27,9 +27,9 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
 {
-    private const TRACKING_ID = 'optedoutcontactdevice00';
+    private const string TRACKING_ID = 'optedoutcontactdevice00';
 
-    private const TRACKING_COOKIES = ['mautic_device_id', 'mautic_referer_id', 'mtc_id'];
+    private const array TRACKING_COOKIES = ['mautic_device_id', 'mautic_referer_id', 'mtc_id'];
 
     protected $useCleanupRollback = false;
 
@@ -66,10 +66,10 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
         $this->assertNotSame(self::TRACKING_ID, $response['device_id'], 'the device ID is not handed back to the script');
         $this->assertNotInstanceOf(
             LeadDevice::class,
-            $this->em->getRepository(LeadDevice::class)->findOneBy(['trackingId' => self::TRACKING_ID]),
+            $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findOneBy(['trackingId' => self::TRACKING_ID]),
             'the device ID no longer leads back to the contact'
         );
-        $this->assertSame(0, $this->em->getRepository(Hit::class)->count(['lead' => $contact]), 'the page view is not recorded for the contact');
+        $this->assertSame(0, $this->getContainer()->get(\Mautic\PageBundle\Entity\HitRepository::class)->count(['lead' => $contact]), 'the page view is not recorded for the contact');
     }
 
     /**
@@ -80,14 +80,14 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
     {
         $this->createContactWithTrackedDevice(false);
         $this->client->getCookieJar()->set(new Cookie('mautic_device_id', self::TRACKING_ID));
-        $contacts = $this->em->getRepository(Lead::class)->count([]);
+        $contacts = $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadRepository::class)->count([]);
 
         $this->client->request($method, $uri, ['page_url' => 'https://example.com/'], [], ['REMOTE_ADDR' => '203.0.113.70']);
         $this->assertResponseIsSuccessful();
 
         $this->assertSame([], $this->getTrackingCookiesWritten(), 'no new tracking cookie is written in the same response');
-        $this->assertSame($contacts, $this->em->getRepository(Lead::class)->count([]), 'no new contact is created');
-        $this->assertSame(0, $this->em->getRepository(Hit::class)->count([]), 'and no page view is recorded');
+        $this->assertSame($contacts, $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadRepository::class)->count([]), 'no new contact is created');
+        $this->assertSame(0, $this->getContainer()->get(\Mautic\PageBundle\Entity\HitRepository::class)->count([]), 'and no page view is recorded');
     }
 
     /**
@@ -107,7 +107,7 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
         $this->assertResponseIsSuccessful();
 
         $response = json_decode((string) $this->client->getResponse()->getContent(), true);
-        $hits     = $this->em->getRepository(Hit::class)->count(['lead' => $contact]);
+        $hits     = $this->getContainer()->get(\Mautic\PageBundle\Entity\HitRepository::class)->count(['lead' => $contact]);
 
         if ($allowsTracking) {
             $this->assertSame($contact->getId(), $response['id']);
@@ -141,12 +141,12 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
 
         $trackingIds = array_map(
             static fn (Hit $hit): string => (string) $hit->getTrackingId(),
-            $this->em->getRepository(Hit::class)->findBy(['lead' => $contact])
+            $this->getContainer()->get(\Mautic\PageBundle\Entity\HitRepository::class)->findBy(['lead' => $contact])
         );
         $this->assertCount(2, $trackingIds, 'both clicks are still recorded');
         $this->assertCount(1, array_unique($trackingIds), 'and count as one unique click');
         $this->assertNotSame(self::TRACKING_ID, $trackingIds[0]);
-        $this->assertNotInstanceOf(LeadDevice::class, $this->em->getRepository(LeadDevice::class)->findOneBy(['trackingId' => $trackingIds[0]]));
+        $this->assertNotInstanceOf(LeadDevice::class, $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findOneBy(['trackingId' => $trackingIds[0]]));
         $this->assertSame([], $this->getTrackingCookiesWritten(), 'the value is never sent to the browser');
     }
 
@@ -179,7 +179,7 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
         $this->clickEmailLink($contact);
 
         $this->assertResponseStatusCodeSame(302);
-        $this->assertSame(1, $this->em->getRepository(Hit::class)->count(['lead' => $contact]), 'the click is still recorded');
+        $this->assertSame(1, $this->getContainer()->get(\Mautic\PageBundle\Entity\HitRepository::class)->count(['lead' => $contact]), 'the click is still recorded');
 
         $this->assertNoDeviceHasATrackingId($contact);
     }
@@ -204,10 +204,10 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
 
         $this->assertResponseStatusCodeSame(302);
         $this->assertSame([], $this->getTrackingCookiesWritten());
-        $this->assertSame(1, $this->em->getRepository(Download::class)->count(['lead' => $contact]), 'the download is still recorded');
+        $this->assertSame(1, $this->getContainer()->get(\Mautic\AssetBundle\Entity\DownloadRepository::class)->count(['lead' => $contact]), 'the download is still recorded');
 
         $this->em->clear();
-        $asset = $this->em->getRepository(Asset::class)->find($asset->getId());
+        $asset = $this->getContainer()->get(\Mautic\AssetBundle\Entity\AssetRepository::class)->find($asset->getId());
         $this->assertInstanceOf(Asset::class, $asset);
         $this->assertSame(1, $asset->getDownloadCount());
         $this->assertSame(0, $asset->getUniqueDownloadCount(), 'without an identifier the download does not count as unique');
@@ -241,11 +241,11 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
         );
 
         $this->em->clear();
-        $hit = $this->em->getRepository(Hit::class)->find($hit->getId());
+        $hit = $this->getContainer()->get(\Mautic\PageBundle\Entity\HitRepository::class)->find($hit->getId());
         $this->assertInstanceOf(Hit::class, $hit);
         $this->assertSame($visitor->getId(), $hit->getLead()->getId(), 'the page hit stays with the visitor');
         $this->assertSame(self::TRACKING_ID, $hit->getTrackingId());
-        $download = $this->em->getRepository(Download::class)->find($download->getId());
+        $download = $this->getContainer()->get(\Mautic\AssetBundle\Entity\DownloadRepository::class)->find($download->getId());
         $this->assertInstanceOf(Download::class, $download);
         $this->assertSame($visitor->getId(), $download->getLead()->getId(), 'the download stays with the visitor');
         $this->assertSame(self::TRACKING_ID, $download->getTrackingId());
@@ -260,7 +260,7 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
         $this->assertResponseStatusCodeSame(302);
         $this->assertSame(self::TRACKING_COOKIES, $this->getTrackingCookiesWritten());
 
-        $device = $this->em->getRepository(LeadDevice::class)->findOneBy(['lead' => $contact]);
+        $device = $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findOneBy(['lead' => $contact]);
         $this->assertInstanceOf(LeadDevice::class, $device);
         $this->assertNotNull($device->getTrackingId());
     }
@@ -327,7 +327,7 @@ final class OptedOutContactIdentifiersFunctionalTest extends MauticMysqlTestCase
 
     private function assertNoDeviceHasATrackingId(Lead $contact): void
     {
-        $devices = $this->em->getRepository(LeadDevice::class)->findBy(['lead' => $contact]);
+        $devices = $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findBy(['lead' => $contact]);
         $this->assertNotEmpty($devices);
         foreach ($devices as $device) {
             $this->assertNull($device->getTrackingId(), 'the device gets no new tracking ID');

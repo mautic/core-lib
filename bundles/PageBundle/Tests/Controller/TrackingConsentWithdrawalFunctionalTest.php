@@ -22,14 +22,19 @@ use Symfony\Component\Process\Process;
  */
 final class TrackingConsentWithdrawalFunctionalTest extends MauticMysqlTestCase
 {
-    private const BROWSER_DEVICE = 'consentwithdrawal000001';
-    private const STORED_COPY    = 'consentwithdrawal000002';
-    private const OTHER_DEVICE   = 'consentwithdrawal000003';
+    private const string BROWSER_DEVICE = 'consentwithdrawal000001';
 
-    private const DEVICE_COOKIE  = 'mautic_device_id';
-    private const CONTACT_COOKIE = 'mtc_id';
-    private const REFERER_COOKIE = 'mautic_referer_id';
-    private const SESSION_COOKIE = 'mautic_session_id';
+    private const string STORED_COPY    = 'consentwithdrawal000002';
+
+    private const string OTHER_DEVICE   = 'consentwithdrawal000003';
+
+    private const string DEVICE_COOKIE  = 'mautic_device_id';
+
+    private const string CONTACT_COOKIE = 'mtc_id';
+
+    private const string REFERER_COOKIE = 'mautic_referer_id';
+
+    private const string SESSION_COOKIE = 'mautic_session_id';
 
     protected $useCleanupRollback = false;
 
@@ -58,7 +63,7 @@ final class TrackingConsentWithdrawalFunctionalTest extends MauticMysqlTestCase
         }
         $this->client->getCookieJar()->set(new Cookie(self::CONTACT_COOKIE, (string) $contact->getId()));
         $this->client->getCookieJar()->set(new Cookie(self::REFERER_COOKIE, '1'));
-        $contacts = $this->em->getRepository(Lead::class)->count([]);
+        $contacts = $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadRepository::class)->count([]);
 
         $this->client->request(Request::METHOD_POST, '/mtc/withdraw', null === $parameter ? [] : [self::DEVICE_COOKIE => $parameter]);
 
@@ -75,7 +80,7 @@ final class TrackingConsentWithdrawalFunctionalTest extends MauticMysqlTestCase
         $kept = array_values(array_diff([self::BROWSER_DEVICE, self::OTHER_DEVICE, self::STORED_COPY], $forgotten));
         sort($kept);
         $this->assertSame($kept, $this->getTrackingIds($contact));
-        $this->assertSame($contacts, $this->em->getRepository(Lead::class)->count([]), 'no contact is created for the request');
+        $this->assertSame($contacts, $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadRepository::class)->count([]), 'no contact is created for the request');
     }
 
     public function testAForgottenDeviceIdNoLongerLeadsBackToTheContact(): void
@@ -140,7 +145,7 @@ final class TrackingConsentWithdrawalFunctionalTest extends MauticMysqlTestCase
     #[RunInSeparateProcess]
     public function testTheTrackingScriptWithdrawsConsent(string $scenario): void
     {
-        if (null === (new ExecutableFinder())->find('node')) {
+        if (null === new ExecutableFinder()->find('node')) {
             $this->markTestSkipped('Node.js is needed to run the tracking script.');
         }
 
@@ -188,7 +193,7 @@ final class TrackingConsentWithdrawalFunctionalTest extends MauticMysqlTestCase
         $this->em->clear();
 
         $trackingIds = [];
-        foreach ($this->em->getRepository(LeadDevice::class)->findBy(['lead' => $contact->getId()]) as $device) {
+        foreach ($this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findBy(['lead' => $contact->getId()]) as $device) {
             if (null !== $device->getTrackingId()) {
                 $trackingIds[] = $device->getTrackingId();
             }

@@ -21,10 +21,13 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class PreferenceCentreTrackingWithdrawalFunctionalTest extends MauticMysqlTestCase
 {
-    private const FIELD         = 'lead_contact_frequency_rules[allow_activity_tracking]';
-    private const EMAIL_ADDRESS = 'withdrawal@example.com';
-    private const TRACKING_ID   = 'withdrawaldevice0000001';
-    private const OTHER_DEVICE  = 'withdrawaldevice0000002';
+    private const string FIELD         = 'lead_contact_frequency_rules[allow_activity_tracking]';
+
+    private const string EMAIL_ADDRESS = 'withdrawal@example.com';
+
+    private const string TRACKING_ID   = 'withdrawaldevice0000001';
+
+    private const string OTHER_DEVICE  = 'withdrawaldevice0000002';
 
     protected $useCleanupRollback = false;
 
@@ -77,7 +80,7 @@ final class PreferenceCentreTrackingWithdrawalFunctionalTest extends MauticMysql
         $this->submitTrackingChoice($stat, '0');
 
         $this->em->clear();
-        $this->assertNotInstanceOf(LeadDevice::class, $this->em->getRepository(LeadDevice::class)->findOneBy(['trackingId' => $parameters['mautic_device_id'] ?? self::TRACKING_ID]), 'the ID belongs to no device');
+        $this->assertNotInstanceOf(LeadDevice::class, $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findOneBy(['trackingId' => $parameters['mautic_device_id'] ?? self::TRACKING_ID]), 'the ID belongs to no device');
         $this->assertNotSame($contact->getId(), $this->getContactIdRecognisedBy($parameters, $asCookie));
     }
 
@@ -101,7 +104,7 @@ final class PreferenceCentreTrackingWithdrawalFunctionalTest extends MauticMysql
         $this->assertFalse($cookie->isCleared());
         $this->assertNotContains($cookie->getValue(), [self::TRACKING_ID, self::OTHER_DEVICE]);
 
-        $device = $this->em->getRepository(LeadDevice::class)->findOneBy(['trackingId' => $cookie->getValue()]);
+        $device = $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findOneBy(['trackingId' => $cookie->getValue()]);
         $this->assertInstanceOf(LeadDevice::class, $device);
         $this->assertSame($contact->getId(), $device->getLead()->getId());
     }
@@ -143,7 +146,7 @@ final class PreferenceCentreTrackingWithdrawalFunctionalTest extends MauticMysql
         $stat->setTrackingHash('tracking_withdrawal_hash');
         $stat->setEmailAddress(self::EMAIL_ADDRESS);
         $stat->setLead($contact);
-        $stat->setDateSent((new \DateTime())->modify('-80 second'));
+        $stat->setDateSent(new \DateTime()->modify('-80 second'));
         $stat->setEmail($email);
         $this->em->persist($stat);
         $this->em->flush();
@@ -179,7 +182,7 @@ final class PreferenceCentreTrackingWithdrawalFunctionalTest extends MauticMysql
 
         return array_map(
             static fn (LeadDevice $device): ?string => $device->getTrackingId(),
-            $this->em->getRepository(LeadDevice::class)->findBy(['lead' => $contact->getId()])
+            $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findBy(['lead' => $contact->getId()])
         );
     }
 

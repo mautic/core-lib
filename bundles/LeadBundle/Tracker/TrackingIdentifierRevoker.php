@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Cookie;
  */
 final readonly class TrackingIdentifierRevoker
 {
-    private const COOKIES = ['mautic_device_id', 'mtc_id', 'mautic_referer_id', 'mautic_session_id'];
+    private const array COOKIES = ['mautic_device_id', 'mtc_id', 'mautic_referer_id', 'mautic_session_id'];
 
     public function __construct(
         private CookieHelper $cookieHelper,

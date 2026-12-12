@@ -28,8 +28,8 @@ final class ContactTrackingPreferenceHelperFunctionalTest extends MauticMysqlTes
         $this->em->flush();
 
         self::getContainer()->get(EventDispatcherInterface::class)->addListener(
-            TrackingPreferenceChangeEvent::TRACKING_PREFERENCE_CHANGE,
-            static fn () => throw new \RuntimeException('Listener failed'),
+            TrackingPreferenceChangeEvent::class,
+            static fn (): never => throw new \RuntimeException('Listener failed'),
             10
         );
 

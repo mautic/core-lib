@@ -57,8 +57,7 @@ final readonly class ContactTrackingPreferenceHelper
 
         try {
             $this->dispatcher->dispatch(
-                new TrackingPreferenceChangeEvent($contact, TrackingPreference::PURPOSE_ACTIVITY, $allowed, $source),
-                TrackingPreferenceChangeEvent::TRACKING_PREFERENCE_CHANGE
+                new TrackingPreferenceChangeEvent($contact, TrackingPreference::PURPOSE_ACTIVITY, $allowed, $source)
             );
         } catch (\Throwable $exception) {
             // Any listener, also one of a plugin, can fail here. A tracking identifier it didn't get to is still forgotten

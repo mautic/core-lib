@@ -90,7 +90,7 @@ final class TrackingPreferenceMergeFunctionalTest extends MauticMysqlTestCase
         self::getContainer()->get(ContactMerger::class)->merge($winner, $loser);
         $this->em->clear();
 
-        $devices = $this->em->getRepository(LeadDevice::class)->findBy(['lead' => $winnerId]);
+        $devices = $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findBy(['lead' => $winnerId]);
         $this->assertCount(2, $devices);
         foreach ($devices as $device) {
             $this->assertNull($device->getTrackingId());
@@ -108,7 +108,7 @@ final class TrackingPreferenceMergeFunctionalTest extends MauticMysqlTestCase
         self::getContainer()->get(ContactMerger::class)->merge($winner, $loser);
         $this->em->clear();
 
-        $trackingIds = array_map(static fn (LeadDevice $device): ?string => $device->getTrackingId(), $this->em->getRepository(LeadDevice::class)->findBy(['lead' => $winnerId]));
+        $trackingIds = array_map(static fn (LeadDevice $device): ?string => $device->getTrackingId(), $this->getContainer()->get(\Mautic\LeadBundle\Entity\LeadDeviceRepository::class)->findBy(['lead' => $winnerId]));
         sort($trackingIds);
         $this->assertSame(['mergeloserdevice0000001', 'mergewinnerdevice000001'], $trackingIds);
     }

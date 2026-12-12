@@ -24,7 +24,10 @@ final readonly class TrackingPreferenceSubscriber
      * The merged contact keeps a choice to turn tracking off from either contact, before the other one is deleted
      * along with its choices. The devices it took over are no longer recognised either.
      */
-    #[AsEventListener(event: LeadPostMergeEvent::class, priority: -10)]
+    #[AsEventListener(
+        event: LeadPostMergeEvent::class,
+        priority: -10
+    )]
     public function onLeadPostMerge(LeadMergeEvent $event): void
     {
         $winner = $event->getVictor();
@@ -45,7 +48,7 @@ final readonly class TrackingPreferenceSubscriber
     /**
      * A contact who turns tracking off isn't recognised again through the cookies or devices tracked until now.
      */
-    #[AsEventListener(event: TrackingPreferenceChangeEvent::TRACKING_PREFERENCE_CHANGE)]
+    #[AsEventListener(event: TrackingPreferenceChangeEvent::class)]
     public function onTrackingPreferenceChange(TrackingPreferenceChangeEvent $event): void
     {
         if (TrackingPreference::PURPOSE_ACTIVITY !== $event->getPurpose() || $event->isAllowed()) {

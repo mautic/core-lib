@@ -12,8 +12,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 final class TrackingPreferenceChangeEvent extends Event
 {
-    public const TRACKING_PREFERENCE_CHANGE = 'mautic.lead.tracking_preference_change';
-
     public function __construct(
         private readonly Lead $contact,
         private readonly string $purpose,
