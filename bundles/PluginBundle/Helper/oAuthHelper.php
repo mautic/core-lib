@@ -46,7 +46,7 @@ final class oAuthHelper
     }
 
     /**
-     * @return array<int, string>
+     * @return array{string, string}
      */
     public function getAuthorizationHeader(string $url, array $parameters, string $method): array
     {

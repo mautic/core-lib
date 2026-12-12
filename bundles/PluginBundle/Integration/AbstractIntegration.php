@@ -861,7 +861,7 @@ abstract class AbstractIntegration implements UnifiedIntegrationInterface
      *
      * @param array<string, mixed> $settings
      *
-     * @return array<int, mixed>
+     * @return array{array<mixed>, array<mixed>}
      */
     public function prepareRequest(string $url, array $parameters, string $method, array $settings, $authType): array
     {
@@ -1964,7 +1964,7 @@ abstract class AbstractIntegration implements UnifiedIntegrationInterface
     /**
      * Returns notes specific to sections of the integration form (if applicable).
      *
-     * @return array<mixed>
+     * @return array{string, string}|array{template: string, parameters: array<mixed>}
      */
     public function getFormNotes($section): array
     {

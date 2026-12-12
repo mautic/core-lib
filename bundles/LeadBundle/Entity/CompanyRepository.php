@@ -110,6 +110,8 @@ final class CompanyRepository extends CommonRepository implements CustomFieldRep
 
     /**
      * Get the groups available for fields.
+     *
+     * @return array{string, string, string}
      */
     public function getFieldGroups(): array
     {

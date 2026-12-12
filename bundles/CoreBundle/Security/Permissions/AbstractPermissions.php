@@ -139,7 +139,7 @@ abstract class AbstractPermissions
      * @param string $name
      * @param string $level
      *
-     * @return array<int, string>
+     * @return array{string, string}
      */
     protected function getSynonym($name, $level): array
     {
@@ -257,7 +257,7 @@ abstract class AbstractPermissions
     /**
      * Generates an array of granted and total permissions.
      *
-     * @return array<int, int>
+     * @return array{int, int}
      */
     public function getPermissionRatio(array $data): array
     {

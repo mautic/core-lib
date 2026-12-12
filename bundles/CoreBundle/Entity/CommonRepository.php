@@ -433,7 +433,7 @@ abstract class CommonRepository extends ServiceEntityRepository
     /**
      * @param array<mixed> $filter
      *
-     * @return array<int, mixed>
+     * @return array{mixed, array<mixed>}
      */
     public function getFilterExpr(QueryBuilder|DbalQueryBuilder $q, array $filter, ?string $unique = null): array
     {
@@ -993,7 +993,7 @@ abstract class CommonRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<int, mixed>
+     * @return array{Orx|Andx|CompositeExpression|null, array<mixed>}
      */
     protected function addAdvancedSearchWhereClause(QueryBuilder|DbalQueryBuilder $qb, \stdClass $filters): array
     {
@@ -1047,7 +1047,7 @@ abstract class CommonRepository extends ServiceEntityRepository
     /**
      * Unique handling for $filter->not since dbal does not support the not() function with it's QueryBuilder.
      *
-     * @return array<int, Orx|CompositeExpression|Andx|non-empty-array<string, mixed>>
+     * @return array{Orx|Andx|CompositeExpression|null, non-empty-array<string, mixed>}
      */
     protected function addDbalCatchAllWhereClause(QueryBuilder|DbalQueryBuilder &$q, \stdClass $filter, array $columns): array
     {
@@ -1075,7 +1075,7 @@ abstract class CommonRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<int, Func|string|mixed[]|bool>
+     * @return array{mixed, array<mixed>}
      */
     protected function addSearchCommandWhereClause(QueryBuilder|TrackingQueryBuilder $queryBuilder, \stdClass $filter): array
     {
@@ -1096,7 +1096,7 @@ abstract class CommonRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<int, CompositeExpression|Orx|Andx|Func|non-empty-array<string, mixed>>
+     * @return array{CompositeExpression|Orx|Andx|Func|null, non-empty-array<string, mixed>}
      */
     protected function addStandardCatchAllWhereClause(QueryBuilder|TrackingQueryBuilder $q, \stdClass $filter, array $columns): array
     {
@@ -1138,7 +1138,7 @@ abstract class CommonRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<int, Func|Comparison|Orx|CompositeExpression|string|array<string, mixed>|bool>
+     * @return array{Func|Comparison|Orx|CompositeExpression|string|bool, array<string, mixed>}
      */
     protected function addStandardSearchCommandWhereClause(QueryBuilder|TrackingQueryBuilder $queryBuilder, \stdClass $filter): array
     {

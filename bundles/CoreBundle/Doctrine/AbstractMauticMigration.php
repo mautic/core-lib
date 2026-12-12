@@ -169,7 +169,7 @@ abstract class AbstractMauticMigration extends AbstractMigration
     /**
      * Generate index and foreign constraint.
      *
-     * @return array<int, string> [idx, fk]
+     * @return array{string, string} [idx, fk]
      */
     protected function generateKeys($table, array $columnNames): array
     {
