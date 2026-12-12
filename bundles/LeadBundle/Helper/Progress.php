@@ -116,7 +116,7 @@ final class Progress
     /**
      * Convert this object to a simple array.
      *
-     * @return array<int, int>
+     * @return array{int, int}
      */
     public function toArray(): array
     {

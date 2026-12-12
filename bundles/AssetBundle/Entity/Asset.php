@@ -978,6 +978,9 @@ class Asset extends FormEntity implements UuidInterface, IdentifierInterface
         return $number.' '.$unit;
     }
 
+    /**
+     * @return array{int|float, string}
+     */
     public static function convertBytesToUnit(int|float $size, string $unit = ''): array
     {
         $unit = strtoupper($unit);

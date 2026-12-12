@@ -314,7 +314,7 @@ final class SendEmailToContact
     }
 
     /**
-     * @return array<int, mixed>
+     * @return array{bool, array<mixed>}
      */
     private function queueTokenizedEmail(): array
     {

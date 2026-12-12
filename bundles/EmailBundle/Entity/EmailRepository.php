@@ -1030,7 +1030,7 @@ class EmailRepository extends CommonRepository implements ResettableVariantsInte
     }
 
     /**
-     * @return array<mixed>
+     * @return array{\Doctrine\ORM\Query\Expr\Base|\Doctrine\ORM\Query\Expr\Comparison|null, array<mixed>}
      */
     private function dispatchAddSearchCommandWhereClause(\Doctrine\ORM\QueryBuilder|\Doctrine\DBAL\Query\QueryBuilder $query, object $filter): array
     {

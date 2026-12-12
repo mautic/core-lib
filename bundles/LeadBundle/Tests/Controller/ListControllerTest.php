@@ -94,7 +94,7 @@ final class ListControllerTest extends MauticMysqlTestCase
     }
 
     /**
-     * @return Lead[]
+     * @return array{Lead, Lead}
      */
     private function createContacts(): array
     {

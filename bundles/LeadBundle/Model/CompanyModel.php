@@ -699,7 +699,7 @@ class CompanyModel extends CommonFormModel implements AjaxLookupModelInterface
     }
 
     /**
-     * @return array<int, mixed[]>
+     * @return array{array<mixed>, array<mixed>}
      */
     public function extractCompanyDataFromImport(array &$mappedFields, array &$data): array
     {

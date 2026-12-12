@@ -443,7 +443,7 @@ class FormModel extends CommonFormModel implements GlobalSearchInterface
     /**
      * @param Field[] $fields
      *
-     * @return array<int, int|string|array<string, array<string|int, int>>|bool>
+     * @return array{array{open: array<array-key, int>, close: array<array-key, int>}, int|string|false}
      */
     public function getPages(array $fields): array
     {
